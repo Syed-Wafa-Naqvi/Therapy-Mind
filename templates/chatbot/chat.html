@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block title %}Chat - TherapyMind{% endblock %}
+{% block content %}
+<div class="content-wrapper my-4">
+    <div class="emergency-banner">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>
+            <strong>Crisis Support:</strong> If you are in immediate danger, please call 911 or your local emergency number.
+        </div>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger">
+        <i class="bi bi-x-circle me-2"></i>{{ error }}
+    </div>
+    {% else %}
+    <div class="chat-container" role="main" aria-label="Chat interface">
+        <div class="chat-header">
+            <i class="bi bi-robot" style="font-size: 2rem;" aria-hidden="true"></i>
+            <div>
+                <h5 class="mb-0">TherapyMind AI</h5>
+                <small>Your empathetic companion</small>
+                <span class="visually-hidden">Online and ready to chat</span>
+            </div>
+        </div>
+
+        <div class="chat-box" id="chat-box" role="log" aria-live="polite" aria-label="Chat messages">
+            {% for m in messages %}
+            <div class="message {% if m.sender == 'user' %}user-message{% else %}bot-message{% endif %}" role="article">
+                <div class="message-bubble">
+                    <div class="message-sender">{{ m.sender }}</div>
+                    <div>{{ m.text|linebreaks }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="chat-input-wrapper">
+            <form id="chat-form" class="chat-input-form" aria-label="Send message form">
+                {% csrf_token %}
+                <label for="chat-input" class="visually-hidden">Type your message</label>
+                <input type="text"
+                       id="chat-input"
+                       name="text"
+                       class="chat-input"
+                       placeholder="Share what's on your mind..."
+                       required
+                       autocomplete="off"
+                       aria-label="Message input"
+                       maxlength="500">
+                <button type="submit"
+                        class="btn btn-primary"
+                        aria-label="Send message"
+                        title="Send message">
+                    <i class="bi bi-send-fill" aria-hidden="true"></i>
+                </button>
+                <button type="button"
+                        id="end-btn"
+                        class="btn btn-outline-danger"
+                        aria-label="End chat session"
+                        title="End session">
+                    <i class="bi bi-stop-circle" aria-hidden="true"></i> End
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block body_extra %}
+<script>
+const form = document.getElementById('chat-form');
+const input = document.getElementById('chat-input');
+const box = document.getElementById('chat-box');
+const endBtn = document.getElementById('end-btn');
+
+// Typing Indicator Functions
+function showTypingIndicator() {
+    const indicator = document.createElement('div');
+    indicator.className = 'typing-indicator';
+    indicator.id = 'typingIndicator';
+    indicator.innerHTML = `
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+    `;
+    box.appendChild(indicator);
+    box.scrollTop = box.scrollHeight;
+}
+
+function hideTypingIndicator() {
+    const indicator = document.getElementById('typingIndicator');
+    if (indicator) {
+        indicator.remove();
+    }
+}
+
+function addMessage(sender, text) {
+    const messageClass = sender === 'user' ? 'user-message' : 'bot-message';
+    const bubble = document.createElement('div');
+    bubble.className = `message ${messageClass}`;
+
+    const timestamp = new Date().toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+    });
+
+    bubble.innerHTML = `
+        <div class="message-bubble">
+            <div class="message-sender">${sender}</div>
+            <div>${text.split('\\n').join('<br>')}</div>
+            <div class="message-status">
+                <i class="bi bi-check-all"></i>
+                ${timestamp}
+            </div>
+        </div>
+    `;
+    box.appendChild(bubble);
+
+    // Smooth scroll with animation
+    setTimeout(() => {
+        box.scrollTo({
+            top: box.scrollHeight,
+            behavior: 'smooth'
+        });
+    }, 100);
+}
+
+if (form) {
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) {
+            input.classList.add('error');
+            setTimeout(() => input.classList.remove('error'), 500);
+            return;
+        }
+
+        // Disable input and show loading state
+        input.disabled = true;
+        setButtonLoading(submitBtn, true);
+
+        // Add user message
+        addMessage('user', text);
+        input.value = '';
+
+        // Show typing indicator
+        showTypingIndicator();
+
+        try {
+            const res = await fetch('/chat/send/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: new URLSearchParams({ text })
+            });
+
+            if (!res.ok) {
+                throw new Error('Network response was not ok');
+            }
+
+            const data = await res.json();
+
+            // Simulate realistic typing delay
+            await new Promise(resolve => setTimeout(resolve, 800));
+
+            hideTypingIndicator();
+
+            if (data.bot) {
+                addMessage('bot', data.bot);
+                Toast.success('Message received', '', 2000);
+            }
+
+            if (data.emergency) {
+                Toast.error('Emergency detected. Please seek immediate help.', 'Emergency', 8000);
+                setTimeout(() => {
+                    if (confirm('This appears to be an emergency. Would you like to call emergency services?')) {
+                        window.location.href = 'tel:911';
+                    }
+                }, 1000);
+            }
+        } catch (err) {
+            console.error('Chat error:', err);
+            hideTypingIndicator();
+            addMessage('Therapy Mind', 'Sorry, there was an error connecting. Please check your connection and try again.');
+            Toast.error('Failed to send message. Please try again.', 'Connection Error');
+        } finally {
+            // Re-enable input
+            input.disabled = false;
+            input.focus();
+            setButtonLoading(submitBtn, false);
+        }
+    });
+
+    // Character counter (optional enhancement)
+    input.addEventListener('input', function() {
+        const maxLength = 500;
+        const remaining = maxLength - this.value.length;
+        if (remaining < 50 && remaining >= 0) {
+            // Could show character counter here
+        }
+    });
+
+    // Auto-resize textarea behavior
+    input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            form.dispatchEvent(new Event('submit'));
+        }
+    });
+}
+
+if (endBtn) {
+    endBtn.addEventListener('click', async () => {
+        if (!confirm('Are you sure you want to end this session? You will receive a summary of your conversation.')) return;
+
+        // Show loading state
+        setButtonLoading(endBtn, true);
+        showTypingIndicator();
+
+        try {
+            const res = await fetch('/chat/end/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            });
+
+            if (!res.ok) {
+                throw new Error('Failed to end session');
+            }
+
+            const data = await res.json();
+
+            // Add delay for realism
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            hideTypingIndicator();
+
+            if (data.summary) {
+                addMessage('Therapy Mind', '=== Session Summary ===\\n\\n' + data.summary);
+                Toast.success('Session ended successfully. Your progress has been saved.', 'Session Complete', 6000);
+
+                // Disable controls
+                endBtn.disabled = true;
+                input.disabled = true;
+                form.querySelector('button[type="submit"]').disabled = true;
+
+                // Add completion message
+                setTimeout(() => {
+                    const completionMsg = document.createElement('div');
+                    completionMsg.className = 'text-center mt-4';
+                    completionMsg.innerHTML = `
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle success-checkmark me-2" style="font-size: 1.5rem;"></i>
+                            <strong>Session Ended</strong><br>
+                            <small>Thank you for your time. Take care of yourself.</small>
+                        </div>
+                        <a href="/" class="btn btn-primary mt-2">
+                            <i class="bi bi-house-fill me-2"></i>Return to Dashboard
+                        </a>
+                    `;
+                    document.querySelector('.chat-input-wrapper').appendChild(completionMsg);
+                }, 500);
+            }
+        } catch (err) {
+            console.error('End session error:', err);
+            hideTypingIndicator();
+            Toast.error('Error ending session. Please try again.', 'Error');
+            setButtonLoading(endBtn, false);
+        }
+    });
+}
+
+// Scroll to bottom on page load
+if (box) {
+    setTimeout(() => {
+        box.scrollTop = box.scrollHeight;
+    }, 100);
+}
+
+// Focus input on page load
+if (input) {
+    input.focus();
+}
+
+// Prevent accidental page navigation
+window.addEventListener('beforeunload', function(e) {
+    const messages = box.querySelectorAll('.message');
+    if (messages.length > 0 && !endBtn.disabled) {
+        e.preventDefault();
+        e.returnValue = '';
+        return 'You have an active chat session. Are you sure you want to leave?';
+    }
+});
+
+</script>
+{% endblock %}

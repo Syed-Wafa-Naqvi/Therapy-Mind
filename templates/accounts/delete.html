@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Delete Account - Therapy Mind{% endblock %}
+{% block content %}
+<article>
+  <h2>Delete Account</h2>
+  <p>This will permanently remove your data. Are you sure?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="contrast">Delete my account</button>
+    <a href="{% url 'accounts:profile' %}">Cancel</a>
+    <!-- if user clicks "Cancel", they should be taken back to their profile -->
+    <!-- if user clicks "submit", their account should be deleted and redirect to signup page -->
+    <input type="hidden" name="next" value="{% url 'accounts:signup' %}">
+  </form>
+</article>
+{% endblock %}

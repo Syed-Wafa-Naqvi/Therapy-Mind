@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Profile - TherapyMind{% endblock %}
+{% block content %}
+<div class="content-wrapper my-4" style="max-width: 800px;">
+    <div class="mb-4">
+        <h1 class="mb-2"><i class="bi bi-person-circle me-2"></i>Your Profile</h1>
+        <p class="text-muted">Manage your account settings and preferences</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <!-- Profile Picture Section -->
+            <div class="text-center mb-4 pb-4 border-bottom">
+                <div class="mx-auto mb-3" style="width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: bold; box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);">
+                    {% if profile.profile_pic %}
+                        <img src="{{ profile.profile_pic.url }}" alt="Profile" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                    {% else %}
+                        {{ user.username|slice:":1"|upper }}
+                    {% endif %}
+                </div>
+                <h4 class="mb-1">{{ user.username }}</h4>
+                <p class="text-muted small mb-0">{{ user.email }}</p>
+            </div>
+
+            <!-- Profile Edit Form -->
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-person me-2 text-primary"></i>First Name
+                        </label>
+                        <input type="text" name="first_name" value="{{ user.first_name }}" class="form-control" placeholder="Enter first name">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-person me-2 text-primary"></i>Last Name
+                        </label>
+                        <input type="text" name="last_name" value="{{ user.last_name }}" class="form-control" placeholder="Enter last name">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-translate me-2 text-primary"></i>Preferred Language
+                        </label>
+                        <select name="language_pref" class="form-select">
+                            <option value="en" {% if profile.language_pref == 'en' %}selected{% endif %}>English</option>
+                            <option value="ur" {% if profile.language_pref == 'ur' %}selected{% endif %}>Urdu</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-image me-2 text-primary"></i>Profile Picture
+                        </label>
+                        <input type="file" name="profile_pic" class="form-control" accept="image/*">
+                        <small class="text-muted">JPG, PNG or GIF (Max 5MB)</small>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex gap-2 justify-content-end">
+                    <a href="/" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-2"></i>Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Account Info Card -->
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-body p-4">
+            <h5 class="card-title mb-3">
+                <i class="bi bi-info-circle me-2 text-primary"></i>Account Information
+            </h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                        <i class="bi bi-envelope-fill text-primary fs-4 me-3"></i>
+                        <div>
+                            <small class="text-muted d-block">Email</small>
+                            <strong>{{ user.email }}</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                        <i class="bi bi-calendar-check-fill text-success fs-4 me-3"></i>
+                        <div>
+                            <small class="text-muted d-block">Member Since</small>
+                            <strong>{{ user.date_joined|date:"M d, Y" }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="card border-danger mt-4">
+        <div class="card-body p-4">
+            <h5 class="card-title text-danger mb-3">
+                <i class="bi bi-exclamation-triangle me-2"></i>Danger Zone
+            </h5>
+            <p class="text-muted mb-3">Once you delete your account, there is no going back. Please be certain.</p>
+            <a href="/accounts/delete/" class="btn btn-outline-danger">
+                <i class="bi bi-trash me-2"></i>Delete Account
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Verify Your Email - TherapyMind{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card text-center">
+        <div class="verification-icon mb-4">
+            <div class="email-icon-wrapper">
+                <i class="bi bi-envelope-check-fill"></i>
+            </div>
+        </div>
+
+        <h2 class="text-primary mb-3">Check Your Email</h2>
+        <p class="text-muted mb-4">
+            We've sent a verification link to your email address.
+            Please check your inbox and click the link to activate your account.
+        </p>
+
+        <div class="alert alert-info border-0 mb-4">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Didn't receive the email?</strong>
+            <ul class="list-unstyled mt-2 mb-0 small">
+                <li>Check your spam or junk folder</li>
+                <li>Make sure you entered the correct email address</li>
+                <li>Wait a few minutes for the email to arrive</li>
+            </ul>
+        </div>
+
+        <div class="d-grid gap-2">
+            <a href="/accounts/login/" class="btn btn-outline-primary">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Go to Login
+            </a>
+            <a href="/accounts/signup/" class="btn btn-link text-muted">
+                <i class="bi bi-arrow-left me-2"></i>Back to Sign Up
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .verification-icon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .email-icon-wrapper {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: pulse 2s infinite;
+    }
+
+    .email-icon-wrapper i {
+        font-size: 3rem;
+        color: white;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7);
+        }
+        50% {
+            box-shadow: 0 0 0 20px rgba(99, 102, 241, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+        }
+    }
+
+    .alert-info {
+        background: rgba(59, 130, 246, 0.1);
+        color: #1e40af;
+    }
+</style>
+{% endblock %}

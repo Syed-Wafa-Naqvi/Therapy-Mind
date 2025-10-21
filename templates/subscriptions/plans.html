@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Subscription Plans - TherapyMind{% endblock %}
+{% block content %}
+<div class="content-wrapper my-4">
+    <div class="text-center mb-5">
+        <h1 class="mb-2">Choose Your Plan</h1>
+        <p class="text-muted">Get the support you need, when you need it</p>
+    </div>
+
+    <div class="row g-4">
+        {% for plan in plans %}
+        <div class="col-md-4">
+            <div class="pricing-card {% if plan.name == 'Premium' %}featured{% endif %}">
+                {% if 'Standard' in plan.name or 'Premium' in plan.name %}
+                <div class="pricing-badge">Most Popular</div>
+                {% endif %}
+
+                <div class="pricing-name">{{ plan.name }}</div>
+
+                <div class="pricing-price">
+                    {% if plan.price == 0 %}
+                    Free
+                    {% else %}
+                    ${{ plan.price }}<small>/month</small>
+                    {% endif %}
+                </div>
+
+                <ul class="pricing-features">
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>{{ plan.prompts_per_day }} AI chat prompts/day</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>{% if plan.sessions_count > 0 %}{{ plan.sessions_count }} therapy sessions{% else %}No therapy sessions{% endif %}</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Mood tracking & analytics</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>24/7 support</span>
+                    </li>
+                    {% if plan.name != 'Free' %}
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Priority booking</span>
+                    </li>
+                    {% endif %}
+                </ul>
+
+                <form method="post" action="/subscriptions/purchase/">
+                    {% csrf_token %}
+                    <input type="hidden" name="plan_id" value="{{ plan.id }}">
+                    <input type="hidden" name="amount" value="{{ plan.price }}">
+                    {% if plan.price == 0 %}
+                    <button type="submit" class="btn btn-outline-primary w-100">Get Started Free</button>
+                    {% else %}
+                    <button type="submit" class="btn btn-primary w-100">Subscribe Now</button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="mt-5 text-center">
+        <p class="text-muted small">
+            <i class="bi bi-shield-check text-success me-2"></i>
+            Secure payment processing. Cancel anytime, no questions asked.
+        </p>
+    </div>
+</div>
+{% endblock %}

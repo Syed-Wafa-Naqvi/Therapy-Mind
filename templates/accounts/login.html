@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Login - TherapyMind{% endblock %}
+
+{% block head_extra %}
+<style>
+    .form-floating {
+        position: relative;
+    }
+
+    .form-floating input {
+        padding-top: 1.625rem;
+        padding-bottom: 0.625rem;
+    }
+
+    .form-floating label {
+        position: absolute;
+        top: 0;
+        left: 0;
+        padding: 1rem 1.25rem;
+        pointer-events: none;
+        transform-origin: 0 0;
+        transition: all 0.3s;
+        color: #64748b;
+    }
+
+    .form-floating input:focus ~ label,
+    .form-floating input:not(:placeholder-shown) ~ label {
+        transform: scale(0.75) translateY(-0.5rem) translateX(0.15rem);
+        color: #6366f1;
+    }
+
+    .input-icon {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        pointer-events: none;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #64748b;
+        background: none;
+        border: none;
+        padding: 0;
+        z-index: 10;
+    }
+
+    .toggle-password:hover {
+        color: #6366f1;
+    }
+
+    .remember-me {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .remember-me input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    .verification-notice {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+        border-left: 4px solid #6366f1;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+    }
+
+    .verification-notice i {
+        color: #6366f1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <i class="bi bi-heart-pulse-fill text-danger" style="font-size: 3rem;"></i>
+            <h2>Welcome Back</h2>
+            <p>Sign in to continue your mental health journey</p>
+        </div>
+
+        {% if messages %}
+        <div class="verification-notice">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Email Verification Required</strong>
+            <p class="small mb-0 mt-1">Please verify your email address before logging in. Check your inbox for the verification link.</p>
+        </div>
+        {% endif %}
+
+        <form method="post" id="loginForm">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <div class="form-floating position-relative">
+                    {{ form.username }}
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    <i class="input-icon bi bi-person-fill"></i>
+                </div>
+                {% if form.username.errors %}
+                <div class="text-danger small mt-1">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    {% for error in form.username.errors %}{{ error }}{% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <div class="form-floating position-relative">
+                    {{ form.password }}
+                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    <button type="button" class="toggle-password" data-target="{{ form.password.id_for_label }}">
+                        <i class="bi bi-eye-fill"></i>
+                    </button>
+                </div>
+                {% if form.password.errors %}
+                <div class="text-danger small mt-1">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    {% for error in form.password.errors %}{{ error }}{% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger border-0 mb-3">
+                <i class="bi bi-x-circle me-2"></i>
+                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="remember-me">
+                    <input type="checkbox" id="rememberMe" name="remember_me">
+                    <label for="rememberMe" class="mb-0 text-muted small" style="cursor: pointer;">Remember me</label>
+                </div>
+                <a href="#" class="text-primary small text-decoration-none">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 mb-3">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+            </button>
+        </form>
+
+        <div class="text-center mb-3">
+            <p class="text-muted small mb-2">Or continue with</p>
+            <a href="{% url 'social:begin' 'google-oauth2' %}" class="btn btn-outline-danger w-100">
+                <i class="bi bi-google me-2"></i>Sign in with Google
+            </a>
+        </div>
+
+        <hr class="my-3">
+
+        <p class="text-center text-muted mb-0">
+            Don't have an account?
+            <a href="/accounts/signup/" class="text-primary fw-bold text-decoration-none">Sign up</a>
+        </p>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle password visibility
+    document.querySelectorAll('.toggle-password').forEach(button => {
+        button.addEventListener('click', function() {
+            const targetId = this.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            const icon = this.querySelector('i');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash-fill';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye-fill';
+            }
+        });
+    });
+
+    // Add placeholder attribute to inputs for floating labels
+    document.querySelectorAll('.form-floating input').forEach(input => {
+        input.setAttribute('placeholder', ' ');
+    });
+});
+</script>
+{% endblock %}

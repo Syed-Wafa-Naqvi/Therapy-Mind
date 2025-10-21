@@ -1,0 +1,11 @@
+Django>=5.0,<6.0
+channels>=4.0,<5.0
+daphne>=4.1,<5.0
+PyMySQL>=1.1
+python-dotenv>=1.0
+openai>=1.40
+social-auth-app-django>=5.4
+whitenoise>=6.6
+Pillow>=10.0
+requests>=2.31
+channels-redis>=4.2 ; python_version >= '3.8' # optional, okay if unused

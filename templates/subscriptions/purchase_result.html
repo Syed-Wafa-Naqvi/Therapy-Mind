@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Purchase - Therapy Mind{% endblock %}
+{% block content %}
+<article>
+  {% if ok %}
+    <h3>Success</h3>
+    <p>{{ msg }}</p>
+  {% else %}
+    <h3>Problem</h3>
+    <p>{{ msg }}</p>
+  {% endif %}
+  <p><a href="/subscriptions/">Back to plans</a></p>
+</article>
+{% endblock %}

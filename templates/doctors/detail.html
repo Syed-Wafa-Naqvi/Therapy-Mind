@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Dr. {{ doctor.name }} - TherapyMind{% endblock %}
+
+{% block content %}
+<div class="content-wrapper my-4">
+    <div class="mb-4">
+        <a href="{% url 'doctors:list_doctors' %}" class="btn btn-link ps-0">
+            <i class="bi bi-arrow-left me-2"></i>Back to Doctors
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Doctor Info -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 100px;">
+                <div class="card-body text-center p-4">
+                    <div class="doctor-avatar mx-auto mb-3" style="width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: bold;">
+                        {{ doctor.name|slice:":1"|upper }}
+                    </div>
+                    <h3 class="mb-1">Dr. {{ doctor.name }}</h3>
+                    <p class="text-muted mb-3">
+                        <i class="bi bi-award me-1"></i>{{ doctor.speciality }}
+                    </p>
+                    <p class="text-muted">
+                        <i class="bi bi-translate me-1"></i>{{ doctor.language }}
+                    </p>
+
+                    <hr>
+
+                    <div class="mb-3">
+                        <h5 class="mb-3">Session Fees</h5>
+                        <div class="alert alert-primary mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-camera-video me-2"></i>Video Call</span>
+                                <strong>${{ doctor.video_call_fee }}</strong>
+                            </div>
+                        </div>
+                        <div class="alert alert-success mb-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-telephone me-2"></i>Audio Call</span>
+                                <strong>${{ doctor.audio_call_fee }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Form -->
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="mb-4">
+                        <i class="bi bi-calendar-check me-2 text-primary"></i>Book Your Session
+                    </h4>
+
+                    {% if doctor.bio %}
+                    <div class="alert alert-light mb-4">
+                        <h6 class="mb-2">About Dr. {{ doctor.name }}</h6>
+                        <p class="mb-0 small">{{ doctor.bio }}</p>
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'doctors:book_doctor' %}" id="bookingForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="doctor_id" value="{{ doctor.id }}">
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-phone me-2"></i>Select Call Type
+                            </label>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <input type="radio" class="btn-check" name="call_type" id="video" value="video" required onchange="updateFee()">
+                                    <label class="btn btn-outline-primary w-100 py-3" for="video">
+                                        <i class="bi bi-camera-video fs-3 d-block mb-2"></i>
+                                        <strong>Video Call</strong>
+                                        <div class="text-muted small mt-1">${{ doctor.video_call_fee }}</div>
+                                    </label>
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="radio" class="btn-check" name="call_type" id="audio" value="audio" required onchange="updateFee()">
+                                    <label class="btn btn-outline-success w-100 py-3" for="audio">
+                                        <i class="bi bi-telephone fs-3 d-block mb-2"></i>
+                                        <strong>Audio Call</strong>
+                                        <div class="text-muted small mt-1">${{ doctor.audio_call_fee }}</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-calendar3 me-2"></i>Select Date & Time
+                            </label>
+                            <select name="scheduled_time" class="form-select form-select-lg" required>
+                                <option value="">Choose an available slot...</option>
+                                {% for slot in available_slots %}
+                                <option value="{{ slot.isoformat }}">
+                                    {{ slot|date:"l, F d, Y at h:i A" }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>All times are in your local timezone
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info" id="feeDisplay" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><strong>Total Fee:</strong></span>
+                                <h4 class="mb-0 text-primary" id="totalFee">$0.00</h4>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">
+                            <i class="bi bi-check-circle me-2"></i>Confirm Booking
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="card border-0 shadow-sm mt-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <div class="card-body p-4">
+                    <h5 class="mb-3"><i class="bi bi-info-circle me-2"></i>What to Expect</h5>
+                    <ul class="mb-0">
+                        <li class="mb-2">You'll receive a confirmation email with Zoom meeting link</li>
+                        <li class="mb-2">Join the meeting 5 minutes before your scheduled time</li>
+                        <li class="mb-2">Sessions typically last 45-60 minutes</li>
+                        <li>All sessions are completely confidential</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateFee() {
+    const videoFee = parseFloat('{{ doctor.video_call_fee }}');
+    const audioFee = parseFloat('{{ doctor.audio_call_fee }}');
+    const videoChecked = document.getElementById('video').checked;
+    const audioChecked = document.getElementById('audio').checked;
+
+    const feeDisplay = document.getElementById('feeDisplay');
+    const totalFee = document.getElementById('totalFee');
+
+    if (videoChecked) {
+        totalFee.textContent = '$' + videoFee.toFixed(2);
+        feeDisplay.style.display = 'block';
+    } else if (audioChecked) {
+        totalFee.textContent = '$' + audioFee.toFixed(2);
+        feeDisplay.style.display = 'block';
+    } else {
+        feeDisplay.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

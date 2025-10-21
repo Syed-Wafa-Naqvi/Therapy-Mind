@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Mental Wellness Test - TherapyMind{% endblock %}
+
+{% block content %}
+<div class="content-wrapper" style="max-width: 800px;">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold mb-3">
+            <i class="bi bi-brain text-primary me-2"></i>Mind Therapy Check
+        </h1>
+        <p class="lead text-muted">10-Question Mental Wellness Test</p>
+        <p class="text-secondary">
+            This confidential assessment helps us understand your mental health better.<br>
+            Your responses will be used to provide personalized support.
+        </p>
+    </div>
+
+    <form method="post" id="wellnessForm">
+        {% csrf_token %}
+
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Rating Scale:</strong>
+            1 = Never | 2 = Rarely | 3 = Sometimes | 4 = Often | 5 = Always
+        </div>
+
+        {% for question in questions %}
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="card-title mb-4">
+                    <span class="badge bg-primary rounded-circle me-3" style="width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                        {{ question.num }}
+                    </span>
+                    {{ question.text }}
+                </h5>
+
+                <div class="btn-group d-flex" role="group">
+                    {% for value in "12345" %}
+                    <input type="radio" class="btn-check" name="{{ question.field }}" id="{{ question.field }}_{{ value }}" value="{{ value }}" required>
+                    <label class="btn btn-outline-primary flex-fill" for="{{ question.field }}_{{ value }}" style="padding: 1rem;">
+                        <div class="fw-bold fs-5">{{ value }}</div>
+                        <div class="small">
+                            {% if value == "1" %}Never
+                            {% elif value == "2" %}Rarely
+                            {% elif value == "3" %}Sometimes
+                            {% elif value == "4" %}Often
+                            {% elif value == "5" %}Always
+                            {% endif %}
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="text-center mt-5">
+            <button type="submit" class="btn btn-primary btn-lg px-5 py-3">
+                <i class="bi bi-check-circle me-2"></i>
+                {% if existing_test %}Update My Wellness Test{% else %}Complete Wellness Test{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    .btn-check:checked + .btn-outline-primary {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        border-color: var(--primary);
+        transform: scale(1.05);
+    }
+
+    .btn-outline-primary {
+        transition: all 0.2s ease;
+        border-width: 2px;
+    }
+
+    .btn-outline-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(99, 102, 241, 0.2);
+    }
+
+    .card {
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+</style>
+
+<script>
+    // Auto-save to localStorage as backup
+    document.getElementById('wellnessForm').addEventListener('change', function(e) {
+        if (e.target.type === 'radio') {
+            localStorage.setItem('wellness_' + e.target.name, e.target.value);
+        }
+    });
+
+    // Restore from localStorage if page is refreshed
+    window.addEventListener('load', function() {
+        const form = document.getElementById('wellnessForm');
+        const inputs = form.querySelectorAll('input[type="radio"]');
+        inputs.forEach(function(input) {
+            const saved = localStorage.getItem('wellness_' + input.name);
+            if (saved && input.value === saved) {
+                input.checked = true;
+            }
+        });
+    });
+
+    // Clear localStorage on submit
+    document.getElementById('wellnessForm').addEventListener('submit', function() {
+        for (let i = 1; i <= 10; i++) {
+            localStorage.removeItem('wellness_q' + i);
+        }
+    });
+</script>
+{% endblock %}

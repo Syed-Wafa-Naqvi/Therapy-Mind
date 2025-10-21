@@ -1,0 +1,369 @@
+
+{% extends "base.html" %}
+{% load custom_filters %}
+
+{% block title %}Dashboard - TherapyMind{% endblock %}
+
+{% block content %}
+<div class="content-wrapper my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}!</h1>
+            <p class="text-muted mb-0">Here's your mental health overview</p>
+        </div>
+        {% if not profile.wellness_test_completed %}
+        <a href="{% url 'accounts:wellness_test' %}" class="btn btn-primary">
+            <i class="bi bi-clipboard-check me-2"></i>Take Wellness Test
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Emergency Banner -->
+    <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-3" style="font-size: 1.5rem;"></i>
+        <div>
+            <strong>Crisis Support:</strong> If you are in immediate danger, please call <a href="tel:911" class="text-danger fw-bold">911</a> or your local emergency number.
+        </div>
+    </div>
+
+    <!-- Wellness Score Banner -->
+    {% if wellness_test %}
+    <div class="card mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h3 class="mb-2"><i class="bi bi-brain me-2"></i>Your Wellness Score</h3>
+                    <div class="d-flex align-items-center mb-3">
+                        <h1 class="display-3 mb-0 me-3">{{ wellness_score }}%</h1>
+                        <div>
+                            {% if wellness_score >= 70 %}
+                            <div class="badge bg-success fs-6">Great</div>
+                            <p class="mb-0 small mt-1">You're doing well! Keep it up.</p>
+                            {% elif wellness_score >= 50 %}
+                            <div class="badge bg-warning fs-6">Good</div>
+                            <p class="mb-0 small mt-1">You're making progress.</p>
+                            {% else %}
+                            <div class="badge bg-danger fs-6">Needs Attention</div>
+                            <p class="mb-0 small mt-1">Let's work on this together.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if wellness_concerns %}
+                    <p class="mb-0">
+                        <strong>Focus Areas:</strong>
+                        {% for concern in wellness_concerns %}
+                            <span class="badge bg-light text-dark me-1">{{ concern }}</span>
+                        {% endfor %}
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'accounts:wellness_test' %}" class="btn btn-light btn-lg">
+                        <i class="bi bi-arrow-repeat me-2"></i>Retake Test
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3" style="font-size: 2.5rem; color: var(--primary);">
+                        <i class="bi bi-chat-dots-fill"></i>
+                    </div>
+                    <h3 class="mb-1">{{ prompts_left|default:"N/A" }}</h3>
+                    <p class="text-muted mb-0 small">Prompts Left Today</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3" style="font-size: 2.5rem; color: var(--secondary);">
+                        <i class="bi bi-calendar-event-fill"></i>
+                    </div>
+                    <h3 class="mb-1">{{ total_sessions }}</h3>
+                    <p class="text-muted mb-0 small">Total Sessions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3" style="font-size: 2.5rem; color: var(--warning);">
+                        <i class="bi bi-calendar-check-fill"></i>
+                    </div>
+                    <h3 class="mb-1">{{ sessions_last_month }}</h3>
+                    <p class="text-muted mb-0 small">This Month</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3" style="font-size: 2.5rem; color: var(--info);">
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <h3 class="mb-1">{% if subscription %}Premium{% else %}Free{% endif %}</h3>
+                    <p class="text-muted mb-0 small">Current Plan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 hover-lift">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3" style="font-size: 3rem; color: var(--primary);">
+                        <i class="bi bi-chat-heart-fill"></i>
+                    </div>
+                    <h5 class="card-title">Start Chat</h5>
+                    <p class="card-text text-muted mb-3">Talk to your AI therapist anytime</p>
+                    <a href="/chat/" class="btn btn-primary btn-lg w-100">
+                        <i class="bi bi-arrow-right me-2"></i>Start Session
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 hover-lift">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3" style="font-size: 3rem; color: var(--secondary);">
+                        <i class="bi bi-hospital-fill"></i>
+                    </div>
+                    <h5 class="card-title">Book Doctor</h5>
+                    <p class="card-text text-muted mb-3">Schedule with a licensed therapist</p>
+                    <a href="/doctors/" class="btn btn-success btn-lg w-100">
+                        <i class="bi bi-arrow-right me-2"></i>Browse Doctors
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 hover-lift">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3" style="font-size: 3rem; color: var(--warning);">
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <h5 class="card-title">Upgrade Plan</h5>
+                    <p class="card-text text-muted mb-3">Get more features and support</p>
+                    <a href="/subscriptions/" class="btn btn-warning btn-lg w-100">
+                        <i class="bi bi-arrow-right me-2"></i>View Plans
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Mood Chart -->
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-4">
+                        <i class="bi bi-graph-up me-2 text-primary"></i>Mood Tracking (Last 7 Days)
+                    </h5>
+                    <canvas id="moodChart" height="80"></canvas>
+                    <div class="mt-4 text-center">
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#moodModal">
+                            <i class="bi bi-plus-circle me-2"></i>Log Today's Mood
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Sessions -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-4">
+                        <i class="bi bi-clock-history me-2 text-success"></i>Recent Sessions
+                    </h5>
+                    {% if recent_sessions %}
+                    <div class="list-group list-group-flush">
+                        {% for session in recent_sessions %}
+                        <div class="list-group-item px-0 border-0 mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="fw-bold">{{ session.session_type|title }} Session</div>
+                                    <small class="text-muted">{{ session.start_time|date:"M d, Y h:i A" }}</small>
+                                </div>
+                                {% if session.end_time %}
+                                <span class="badge bg-success">Completed</span>
+                                {% else %}
+                                <span class="badge bg-warning">Active</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-inbox" style="font-size: 3rem; opacity: 0.3;"></i>
+                        <p class="mt-3">No sessions yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    {% if upcoming_booking %}
+    <div class="row g-4 mt-1">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h4 class="mb-2">
+                                <i class="bi bi-calendar-event me-2"></i>Upcoming Appointment
+                            </h4>
+                            <h5 class="mb-2">Dr. {{ upcoming_booking.doctor.name }}</h5>
+                            <p class="mb-2">
+                                <i class="bi bi-clock me-2"></i>{{ upcoming_booking.scheduled_time|date:"l, F d, Y at h:i A" }}
+                            </p>
+                            <p class="mb-0">
+                                <span class="badge bg-light text-dark">{{ upcoming_booking.call_type|title }} Call</span>
+                                <span class="badge bg-light text-dark">${{ upcoming_booking.price }}</span>
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <a href="{{ upcoming_booking.zoom_link }}" target="_blank" class="btn btn-light btn-lg">
+                                <i class="bi bi-camera-video me-2"></i>Join Meeting
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Mood Log Modal -->
+<div class="modal fade" id="moodModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-emoji-smile me-2"></i>Log Your Mood</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/moodlog/add/">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">How are you feeling? (1-10)</label>
+                        <input type="range" class="form-range" name="mood_score" min="1" max="10" value="5" id="moodRange">
+                        <div class="text-center">
+                            <span class="badge bg-primary fs-5" id="moodValue">5</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Note (optional)</label>
+                        <textarea class="form-control" name="note" rows="3" placeholder="What's on your mind?"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Mood</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-lift {
+    transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+}
+
+.card {
+    transition: all 0.3s ease;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// Mood range slider
+const moodRange = document.getElementById('moodRange');
+const moodValue = document.getElementById('moodValue');
+if (moodRange) {
+    moodRange.addEventListener('input', function() {
+        moodValue.textContent = this.value;
+    });
+}
+
+// Mood Chart
+const moodChartData = {{ mood_chart_data|safe|default:"{'dates': [], 'scores': []}" }};
+const ctx = document.getElementById('moodChart');
+if (ctx) {
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: moodChartData.dates.length ? moodChartData.dates : ['No Data'],
+            datasets: [{
+                label: 'Mood Score',
+                data: moodChartData.scores.length ? moodChartData.scores : [0],
+                borderColor: 'rgb(99, 102, 241)',
+                backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 6,
+                pointHoverRadius: 8,
+                pointBackgroundColor: 'rgb(99, 102, 241)',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    titleFont: {
+                        size: 14
+                    },
+                    bodyFont: {
+                        size: 16
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 10,
+                    ticks: {
+                        stepSize: 2
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

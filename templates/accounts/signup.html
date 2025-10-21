@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block title %}Sign Up - TherapyMind{% endblock %}
+
+{% block head_extra %}
+<style>
+    .password-strength {
+        height: 4px;
+        border-radius: 2px;
+        background: #e2e8f0;
+        margin-top: 0.5rem;
+        transition: all 0.3s;
+    }
+
+    .password-strength.weak { width: 33%; background: #ef4444; }
+    .password-strength.medium { width: 66%; background: #f59e0b; }
+    .password-strength.strong { width: 100%; background: #10b981; }
+
+    .password-requirements {
+        font-size: 0.8rem;
+        margin-top: 0.5rem;
+    }
+
+    .password-requirements li {
+        color: #64748b;
+        transition: color 0.3s;
+    }
+
+    .password-requirements li.valid {
+        color: #10b981;
+    }
+
+    .password-requirements li i {
+        width: 16px;
+    }
+
+    .form-floating {
+        position: relative;
+    }
+
+    .form-floating input {
+        padding-top: 1.625rem;
+        padding-bottom: 0.625rem;
+    }
+
+    .form-floating label {
+        position: absolute;
+        top: 0;
+        left: 0;
+        padding: 1rem 1.25rem;
+        pointer-events: none;
+        transform-origin: 0 0;
+        transition: all 0.3s;
+        color: #64748b;
+    }
+
+    .form-floating input:focus ~ label,
+    .form-floating input:not(:placeholder-shown) ~ label {
+        transform: scale(0.75) translateY(-0.5rem) translateX(0.15rem);
+        color: #6366f1;
+    }
+
+    .input-icon {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        pointer-events: none;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #64748b;
+        background: none;
+        border: none;
+        padding: 0;
+        z-index: 10;
+    }
+
+    .toggle-password:hover {
+        color: #6366f1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <i class="bi bi-heart-pulse-fill text-danger" style="font-size: 3rem;"></i>
+            <h2>Create Your Account</h2>
+            <p>Start your mental health journey today</p>
+        </div>
+
+        <form method="post" id="signupForm">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <div class="form-floating position-relative">
+                    {{ form.username }}
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    <i class="input-icon bi bi-person-fill"></i>
+                </div>
+                {% if form.username.errors %}
+                <div class="text-danger small mt-1">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    {% for error in form.username.errors %}{{ error }}{% endfor %}
+                </div>
+                {% endif %}
+                <div class="text-muted small mt-1">
+                    <i class="bi bi-info-circle me-1"></i>150 characters or fewer
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="form-floating position-relative">
+                    {{ form.email }}
+                    <label for="{{ form.email.id_for_label }}">Email Address</label>
+                    <i class="input-icon bi bi-envelope-fill"></i>
+                </div>
+                {% if form.email.errors %}
+                <div class="text-danger small mt-1">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    {% for error in form.email.errors %}{{ error }}{% endfor %}
+                </div>
+                {% endif %}
+                <div class="text-muted small mt-1">
+                    <i class="bi bi-shield-check me-1"></i>We'll send you a verification link
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="form-floating position-relative">
+                    {{ form.password1 }}
+                    <label for="{{ form.password1.id_for_label }}">Password</label>
+                    <button type="button" class="toggle-password" data-target="{{ form.password1.id_for_label }}">
+                        <i class="bi bi-eye-fill"></i>
+                    </button>
+                </div>
+                <div class="password-strength" id="passwordStrength"></div>
+                {% if form.password1.errors %}
+                <div class="text-danger small mt-2">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    {% for error in form.password1.errors %}{{ error }}{% endfor %}
+                </div>
+                {% endif %}
+                <ul class="password-requirements list-unstyled mt-2 mb-0">
+                    <li id="req-length"><i class="bi bi-circle me-2"></i>At least 8 characters</li>
+                    <li id="req-letter"><i class="bi bi-circle me-2"></i>Contains letters</li>
+                    <li id="req-number"><i class="bi bi-circle me-2"></i>Contains numbers</li>
+                </ul>
+            </div>
+
+            <div class="mb-4">
+                <div class="form-floating position-relative">
+                    {{ form.password2 }}
+                    <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                    <button type="button" class="toggle-password" data-target="{{ form.password2.id_for_label }}">
+                        <i class="bi bi-eye-fill"></i>
+                    </button>
+                </div>
+                {% if form.password2.errors %}
+                <div class="text-danger small mt-1">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    {% for error in form.password2.errors %}{{ error }}{% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger border-0 mb-3">
+                <i class="bi bi-x-circle me-2"></i>
+                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary w-100 mb-3">
+                <i class="bi bi-person-plus me-2"></i>Create Account
+            </button>
+        </form>
+
+        <div class="text-center mb-3">
+            <p class="text-muted small mb-2">Or continue with</p>
+            <a href="{% url 'social:begin' 'google-oauth2' %}" class="btn btn-outline-danger w-100">
+                <i class="bi bi-google me-2"></i>Sign up with Google
+            </a>
+        </div>
+
+        <hr class="my-3">
+
+        <p class="text-center text-muted mb-0">
+            Already have an account?
+            <a href="/accounts/login/" class="text-primary fw-bold text-decoration-none">Sign in</a>
+        </p>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Password strength indicator
+    const password1 = document.querySelector('input[name="password1"]');
+    const strengthBar = document.getElementById('passwordStrength');
+    const reqLength = document.getElementById('req-length');
+    const reqLetter = document.getElementById('req-letter');
+    const reqNumber = document.getElementById('req-number');
+
+    if (password1) {
+        password1.addEventListener('input', function() {
+            const value = this.value;
+            let strength = 0;
+
+            // Check length
+            if (value.length >= 8) {
+                strength++;
+                reqLength.classList.add('valid');
+                reqLength.querySelector('i').className = 'bi bi-check-circle-fill me-2';
+            } else {
+                reqLength.classList.remove('valid');
+                reqLength.querySelector('i').className = 'bi bi-circle me-2';
+            }
+
+            // Check for letters
+            if (/[a-zA-Z]/.test(value)) {
+                strength++;
+                reqLetter.classList.add('valid');
+                reqLetter.querySelector('i').className = 'bi bi-check-circle-fill me-2';
+            } else {
+                reqLetter.classList.remove('valid');
+                reqLetter.querySelector('i').className = 'bi bi-circle me-2';
+            }
+
+            // Check for numbers
+            if (/[0-9]/.test(value)) {
+                strength++;
+                reqNumber.classList.add('valid');
+                reqNumber.querySelector('i').className = 'bi bi-check-circle-fill me-2';
+            } else {
+                reqNumber.classList.remove('valid');
+                reqNumber.querySelector('i').className = 'bi bi-circle me-2';
+            }
+
+            // Update strength bar
+            strengthBar.className = 'password-strength';
+            if (strength === 1) strengthBar.classList.add('weak');
+            else if (strength === 2) strengthBar.classList.add('medium');
+            else if (strength === 3) strengthBar.classList.add('strong');
+        });
+    }
+
+    // Toggle password visibility
+    document.querySelectorAll('.toggle-password').forEach(button => {
+        button.addEventListener('click', function() {
+            const targetId = this.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            const icon = this.querySelector('i');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash-fill';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye-fill';
+            }
+        });
+    });
+
+    // Add placeholder attribute to inputs for floating labels
+    document.querySelectorAll('.form-floating input').forEach(input => {
+        input.setAttribute('placeholder', ' ');
+    });
+});
+</script>
+{% endblock %}
